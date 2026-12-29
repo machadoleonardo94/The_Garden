@@ -11641,7 +11641,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "2k2"
+		(property "Value" "2.2k"
 			(at 198.12 117.094 90)
 			(effects
 				(font
@@ -11844,7 +11844,7 @@
 			(uuid "eedc8b86-f91e-482c-9b09-9e2fc0a83561")
 		)
 		(instances
-			(project ""
+			(project "Aranakin"
 				(path "/435bb94e-d379-4041-9433-e08282ea3ba2"
 					(reference "JP2")
 					(unit 1)
@@ -19830,7 +19830,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "2k2"
+		(property "Value" "2.2k"
 			(at 200.66 117.094 90)
 			(effects
 				(font
@@ -20507,7 +20507,7 @@
 			(uuid "6ecf13c1-2445-49e7-9b01-33ea7cea8244")
 		)
 		(instances
-			(project ""
+			(project "Aranakin"
 				(path "/435bb94e-d379-4041-9433-e08282ea3ba2"
 					(reference "JP1")
 					(unit 1)
@@ -22222,7 +22222,7 @@
 			(uuid "1e4c9ee3-4b3c-4ac7-a375-04a919b83a6a")
 		)
 		(instances
-			(project ""
+			(project "Aranakin"
 				(path "/435bb94e-d379-4041-9433-e08282ea3ba2"
 					(reference "U5")
 					(unit 1)
@@ -24332,7 +24332,7 @@
 				)
 			)
 		)
-		(property "Value" "2k2"
+		(property "Value" "2.2k"
 			(at 254 34.544 90)
 			(effects
 				(font
