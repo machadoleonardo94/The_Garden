@@ -1,0 +1,160 @@
+# GNSS_ZED pre-fabrication review (2026-12-28, round 3)
+
+Hand assembly is planned for March. The schematic has the new power feed, and the board has layout B with the
+power path routed, the thermal vias in and the silk labels on. **Do not order yet:** the items under "Still open"
+need your answers, and the fabrication files have to be generated (none are kept here).
+
+## Layout B, on the board
+
+- 100 x 70 mm. The charger sits below the modem; only the 5 V regulator stays under it.
+- SD, USB, J7, their small parts, C12-C14, D7, H3 and H4 moved 12 mm down. SD, USB and J7 traces were lengthened to follow.
+- CELLS1 stands between L3 and the SD socket.
+- GNSS connects by cable to GNSS1. Mounting the module on the board (option C) is dropped.
+  GNSS1: 1 +5V, 2 to module RX1, 3 from module TX1, 4-5 empty, 6 GND, matching J3 one to one.
+
+## Power routing
+
+- DRC: 0 unconnected, 0 parity differences, 0 copper errors. 52 silkscreen warnings were left (22 after the labels).
+- Power tracks are 1.0 mm on the front (D1 anode 1.8 mm), with 0.6/0.3 mm vias into the planes.
+- VCC, PS_ON and +5V planes are reshaped around the new charger position; each is one piece.
+  L1's output reaches the +5V plane through 4 vias beside it.
+- Vias after routing (more were added later, see Thermal vias): D1 cathode 5, U5 VIN 6 (plus C20's lead), L3 output 4, D2 3 + 3, L1 output 4, sense resistors 6.
+- Thin links (feedback, CELLS1, enables, voltage sense): Kelvin closed them all on a copy. Its copper had square
+  corners and vias close to pads, so the final tracks were redrawn to the `AGENTS.md` rules.
+- CELLS1 wires and C18's sense wire run on the bottom layer.
+- 8 ground stitching vias were removed where the new copper passes.
+- Kelvin's copper check: every power path drops 25 mV or less (1.2 to 2 A assumed, fuse and diodes taken as ideal),
+  and the busiest via carries 0.72 A. Its temperature figure is meaningless here and was ignored.
+- To try on the bench: 5 V ripple (C2 and C3 sit about 18 mm from L1, joined through the plane) and feedback noise
+  (the CELLS1 wires are about 30 mm long).
+
+## 0. Charge voltage: CELLS1 header
+
+JP2 is replaced by a 3-pin 2.54 header. The shunt selects the pack; without it the charger is off.
+
+| Shunt | Bottom resistors | Output |
+|---|---|---|
+| none | none | about 1.2 V: off |
+| pins 1-2 | R27 1.5k + R28 100R | 8.08 V (2S, 4.04 V per cell) |
+| pins 2-3 | R26 1k | 12.19 V (3S, 4.06 V per cell; 19 V input) |
+
+- R24 is 8.87k (C5121548). Every divider resistor and the shunt are in your stock; the header is 3 pins cut from C2337.
+- The position is a manual choice: a 2S pack on the 3S side overcharges. Silk `2S OFF 3S`.
+- The XL4001 has no charge termination, and nothing on the board cuts off a flat battery:
+  the pack needs its own protection and balancing board.
+
+## Applied to the schematic
+
+- D1 (SS34): F1 to VCC. D2 (SS34): PS_ON to VCC.
+- Removed Q2, Q3, Q4, D43, R2, R3, R17. V_REG is gone: U1 VIN is on VCC.
+- Input capacitors: C7 + C21 at U1, C20 + C22 at U5 (220 uF 35 V + 100 nF 50 V, C49678).
+- L1, L3: 47 uH 3.5 A, C7529419, footprint `L_Sunlord_MWSA1005S` (body and pads fit the 11.6 x 10.1 mm part).
+- D3, D5: SS34.
+- U3 `C2913202`, TF1 `C7529392`.
+- JP2 removed; CELLS1 and R28 added; R27 is now 1.5k (C4310); R24 8.87k.
+- Net class `Power` also covers the new net `Net-(D1-A)`.
+
+Checked: the netlist differs only by the above; ERC has no new types; DRC has 0 unconnected and
+25 cosmetic violations as before.
+`check_schematic_legibility` is not available here; the drawing was checked by eye.
+
+## Your three supplies
+
+| | 12.6 V 1 A charger | 13.8 V brick | 19 V brick |
+|---|---|---|---|
+| VCC after F1 and D1 (about) | 12 V | 13.3 V | 18.5 V |
+| Highest XL4001 output | 10.5 V | 11.8 V | 17 V |
+| 2S (8.08 V) | yes | yes | yes |
+| 3S (12.19 V) | no | no | yes |
+| Sense resistors to fit (R19-R21) | 1 (0.62 A) | 2 (1.24 A) | 2 (1.24 A) |
+
+- All voltage ratings hold at 19 V. Reversed 19 V plus a 2S pack is 27.4 V on D1 (40 V part).
+- **DC jack C720557 has a 2.0 mm pin:** use a 5.5 x 2.1 (5521) plug. A 5525 plug sits loose.
+- With all three sense resistors (1.86 A) the input draws about 2 A at 12-14 V, over what F1 holds warm (1.45 A at 60 °C).
+- The 1 A charger: modem bursts can exceed it; it should sag and let the battery help through D2.
+  Some lithium chargers give no output until they see a battery. Try it on the bench.
+
+## Battery mode on 2S
+
+VCC is the battery minus about 0.45 V. U1 wants 7 V in, so below about 7 V of battery the 5 V rail
+sags (roughly 4.5 V at 6.5 V). 3.3 V stays in regulation. Estimated, not simulated.
+
+## Back-feed, from round 2
+
+- U5: fixed to within a diode drop. In battery mode SW sits about 0.4 V above VIN, still nominally over
+  the datasheet limit; D2 takes the current.
+- U1 on USB only: +5V still reaches VCC's unpowered side. A small diode from +5V to VCC fixes it. Open.
+
+## Thermal vias
+
+- **Correction:** the last audit said U5 still had 6 vias under its centre pad. It had none. They were loose board
+  vias and stayed behind when layout B moved the charger. D6, C12, R1 and R23 lost ground vias the same way.
+- U5 (XL4001) centre pad: 12 vias of 0.3 mm. The datasheet says the pad is GND.
+- D1: copper pour on both pads, 7 more VCC vias. D2: copper pour on both pads, 3 VCC and 4 PS_ON vias.
+  These pads now connect solid to the copper, so they need more iron heat.
+- D6, C12, R1, D3: 7 ground vias. R23 has no room for one and connects through the top ground pour.
+- 71 stitching vias on the 2.5 mm grid around the charger and in the 12 mm strip.
+- DRC: 0 unconnected, 0 parity differences, 0 copper errors, 52 silkscreen warnings.
+- **Soldering U5:** the centre pad needs hot air or a hot plate. An iron cannot reach it.
+
+Heat, estimated and not measured:
+
+| Part | Loss | Estimate at 60 °C ambient | Limit |
+|---|---|---|---|
+| U5, two sense resistors (1.24 A) | about 1.2 W | about 110 °C junction, assuming 40 °C/W with the vias | 125 °C |
+| D1 | 0.7 to 1 W | about 100 to 115 °C junction | check the SS34 sheet |
+
+- The XL4001 sheet gives 60 °C/W in free air with no heatsink, which would put U5 near 130 °C. Measure it at full
+  charge current before trusting the board at 60 °C. Do not fit the third sense resistor.
+- U1 (XL1509, under the modem) and U2 (AP2112K) have no centre pad and were not calculated. Measure both on the bench.
+
+## Labels
+
+Only silkscreen changed. Each pin word was checked against its pin's net.
+
+| Item | Silk |
+|---|---|
+| J1 | `+` and `-` beside the pins, `IN 12-19V` |
+| VDC1 | `DC 12-19V`, `CTR+ 2.1mm` |
+| J5 | `-` and `+` (**reverse of J1**), `BATTERY` |
+| J4, J6, TF1 | `USB`, `MODEM`, `SD` |
+| J7 | `LED`, then `5V DIN G` over the screws |
+| TOUCH1 | `TOUCH`, `3V3 SIG G` |
+| GNSS1 | `GNSS`, then `5V TX RX - - G` beside the pins |
+| PORT1 | list: `SERIAL`, `3V3 TX RX G` (TX = ESP32 transmits) |
+| PORT2 | list: `I2C`, `5V SDA SCL G` |
+| PORT3 | list: `IMU`, `5V INT SDA SCL G` |
+| PORT4 | one line: `BARO 5V INT SDA SCL G`, pin 1 first |
+| BT1, BT2 | `RESET`, `BOOT` |
+| CELLS1 | `CELLS`, `2S` and `3S` beside the two shunt positions, `NO CAP=OFF` |
+| D4, D7 | `STATUS`, `OUT` |
+
+- The connectors' `Jn` names are hidden; the labels replace them. No reference was renamed.
+- No room for these part names, so they are hidden on silk: R23, C22, U5, C14, D2, L3, R6, C17 and H1.
+  They stay on the F.Fab layer.
+- DRC: 0 unconnected, 0 parity differences, 0 copper errors. 22 silkscreen warnings are left: 21 are library
+  outlines of edge parts at the board edge, 1 is U5's pin 1 dot touching D2's outline.
+
+## Still open
+
+- J5 has no reverse-polarity protection; J1 and J5 have opposite polarity.
+- PORT1-4: part and footprint disagree (tabs ±4.5 vs ±4.125 mm). Which cables do you have?
+- Modem: TX/RX direction, whether `PWR` must be pulsed, 5 V input and UART level.
+- GNSS1 pin order came from the shop listing: compare with the module.
+- PORT2-4 give 5 V with 3.3 V signals and no I2C pull-ups.
+- The modem module covers the 5 V regulator and sits on one 7-pin row. Use a socket and add support.
+- J6 has 0.8 mm holes; a 0.64 mm square pin (0.9 mm across the corners) will not go through. Check your header.
+- No surge protection on the input, no fuse on the battery.
+- No current or voltage sensing to the ESP32. IO17/IO18 reach no connector.
+- D4 runs on 5 V with 3.3 V data (marginal).
+
+## Stock for March
+
+- Out of stock in the sheet: SS34 (now 5 per board), 2 A polyfuse, AP2112K, USBLC6, 5.08 2-pin terminal.
+- 47 uH C7529419: 10 pcs, enough for 5 boards.
+- Not in the sheet: XL1509, ESP32-S3 module.
+
+## Not checked
+
+Thermals on hardware, the two-diode feed in simulation, real XL4001 back-feed behaviour,
+the new footprint on the physical inductor.

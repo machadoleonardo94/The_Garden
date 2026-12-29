@@ -1,0 +1,8 @@
+# KiCad
+*.lck
+*-backups/
+.history/
+fp-info-cache
+*.kicad_prl
+GNSS_ZED.pdf
+production/

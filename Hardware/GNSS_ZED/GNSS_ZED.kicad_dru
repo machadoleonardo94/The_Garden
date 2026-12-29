@@ -1,0 +1,57 @@
+(version 1)
+
+# JLCPCB 4-layer limits plus 15 % margin, for the checks KiCad has no Board Setup field for.
+# Source: jlcpcb.com/capabilities/pcb-capabilities (Dec 2026). Value = JLC limit x 1.15.
+
+# JLC 0.28
+(rule "JLC+15%: PTH hole to copper"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint hole_clearance (min 0.322mm)))
+
+# JLC 0.30
+(rule "JLC+15%: inner PTH hole to copper"
+	(layer inner)
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint hole_clearance (min 0.345mm)))
+
+# JLC 0.15 (multilayer absolute minimum)
+(rule "JLC+15%: PTH annular ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint annular_width (min 0.1725mm)))
+
+# JLC 0.45
+(rule "JLC+15%: pad hole to pad hole"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.5175mm)))
+
+# JLC 0.15
+(rule "JLC+15%: pad to pad, different nets"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Net != B.Net")
+	(constraint clearance (min 0.1725mm)))
+
+# JLC 0.10
+(rule "JLC+15%: pad to track"
+	(condition "A.Type == 'Pad' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.115mm)))
+
+# JLC 0.50
+(rule "JLC+15%: NPTH minimum hole"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'")
+	(constraint hole_size (min 0.575mm)))
+
+# JLC 0.35 (multilayer)
+(rule "JLC+15%: plated slot width"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X != A.Hole_Size_Y")
+	(constraint hole_size (min 0.4025mm)))
+
+# JLC 0.15
+(rule "JLC+15%: silkscreen to pad"
+	(layer "?.Silkscreen")
+	(condition "B.Type == 'Pad'")
+	(constraint silk_clearance (min 0.1725mm)))
+
+# JLC 0.15
+(rule "JLC+15%: silkscreen line width"
+	(layer "?.Silkscreen")
+	(constraint track_width (min 0.1725mm)))
+
