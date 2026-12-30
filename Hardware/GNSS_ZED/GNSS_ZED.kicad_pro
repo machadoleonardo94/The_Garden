@@ -731,6 +731,10 @@
       },
       {
         "netclass": "Power",
+        "pattern": "BAT+"
+      },
+      {
+        "netclass": "Power",
         "pattern": "PS_ON"
       },
       {

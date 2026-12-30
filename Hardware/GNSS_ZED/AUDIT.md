@@ -6,7 +6,7 @@ need your answers, and the fabrication files have to be generated (none are kept
 
 ## Layout B, on the board
 
-- 100 x 70 mm. The charger sits below the modem; only the 5 V regulator stays under it.
+- 104.5 x 70 mm (widened 4.5 mm for the battery fuse). The charger sits below the modem; only the 5 V regulator stays under it.
 - SD, USB, J7, their small parts, C12-C14, D7, H3 and H4 moved 12 mm down. SD, USB and J7 traces were lengthened to follow.
 - CELLS1 stands between L3 and the SD socket.
 - GNSS connects by cable to GNSS1. Mounting the module on the board (option C) is dropped.
@@ -24,6 +24,36 @@ The change to the 6-pin header had left I2C bus 0 (IO18 SDA, IO17 SCL) connected
   silk text moved a little.
 - Checked: the netlist differs only by the above; ERC has 2 fewer warnings; DRC has 0 unconnected, 0 parity
   differences, 0 copper errors and the same 22 silkscreen warnings. Not tested on hardware.
+
+## Power switch and battery fuse (2026-12-29, reported by the reviewer)
+
+**`PWR` header (PWR1), top left.** Jumper or switch fitted = on, open = off.
+
+- R1 is now 100k (C2907217) from VCC to U1's enable pin, and PWR1 pulls that pin to GND.
+- Off stops the 5 V rail and everything fed from it. The charger still runs.
+- **Off is not a storage state:** the pack still drains about 3.5 mA (estimated: XL4001, D7 and the dividers),
+  so 3000 mAh is flat in about 5 weeks. Pull the blade fuse, or unplug J5.
+
+**Battery fuse, between J5 pin 2 and PS_ON. Fit F2 or F3, not both** (both fitted gives no real fuse rating).
+
+| | Part | Note |
+|---|---|---|
+| F2 | 1812 polyfuse, 2 A 30 V, C2760293 | resets itself; holds about 1.45 A at 60 °C; out of stock in the sheet |
+| F3 | your mini blade holder, C19727304 | 3 A blade suggested |
+
+- F3's footprint is imported with `easyeda2kicad` into `lib/jlc.pretty` (new `fp-lib-table`). It matches the
+  datasheet's 13.47 x 3.40 mm pin spacing. Test fit the holder on a 1:1 print before ordering.
+- The fuse sits after J5: it does not protect the wire from the pack to the terminal.
+- A polyfuse in series also lowers the voltage reaching the pack a little (estimated 0.04 to 0.12 V).
+- F3 stands outside the modem; F2 is under it.
+
+**Board changes**
+
+- The left edge moved 4.5 mm out, with J1, J5, VDC1, H1 and H4. **Mounting holes are now 96.5 x 62 mm apart.**
+- J1 and J5 `+` and `-` are now 1.15 mm text, to fit beside the holder.
+- Net class `Power` also covers the new net `BAT+`.
+- Checked: the netlist differs only by the above; ERC has no new warnings; DRC has 0 unconnected, 0 parity
+  differences, 0 copper errors and 22 silkscreen warnings. Not tested on hardware.
 
 ## Charging from USB-C (considered 2026-12-29, nothing changed on the board)
 
@@ -137,9 +167,11 @@ Only silkscreen changed. Each pin word was checked against its pin's net.
 
 | Item | Silk |
 |---|---|
-| J1 | `+` and `-` beside the pins, `IN 12-19V` |
+| J1 | `+` and `-` beside the pins, `IN 12-19V` above F3 |
 | VDC1 | `DC 12-19V`, `CTR+ 2.1mm` |
-| J5 | `-` and `+` (**reverse of J1**), `BATTERY` |
+| J5 | `-` and `+` (**reverse of J1**), `BAT` |
+| PWR1 | `PWR`, `CAP=ON` |
+| F2, F3 | `FIT ONE` |
 | J4, J6, TF1 | `USB`, `MODEM`, `SD` |
 | J7 | `LED`, then `5V DIN G` over the screws |
 | TOUCH1 | `TOUCH`, `3V3 SIG G` |
@@ -167,14 +199,15 @@ Only silkscreen changed. Each pin word was checked against its pin's net.
 - PORT2-4 give 5 V with 3.3 V signals and no I2C pull-ups.
 - The modem module covers the 5 V regulator and sits on one 7-pin row. Use a socket and add support.
 - J6 has 0.8 mm holes; a 0.64 mm square pin (0.9 mm across the corners) will not go through. Check your header.
-- No surge protection on the input, no fuse on the battery.
+- No surge protection on the input.
 - No current or voltage sensing to the ESP32.
 - D4 runs on 5 V with 3.3 V data (marginal).
 
 ## Stock for March
 
-- Out of stock in the sheet: SS34 (now 5 per board), 2 A polyfuse, AP2112K, USBLC6, 5.08 2-pin terminal.
+- Out of stock in the sheet: SS34 (now 5 per board), 2 A polyfuse (2 per board if F2 is fitted), AP2112K, USBLC6, 5.08 2-pin terminal.
 - 47 uH C7529419: 10 pcs, enough for 5 boards.
+- In stock: mini blade holder 10 pcs (AE-0202), 100k 0805 200 pcs (AE-0216).
 - Not in the sheet: XL1509, ESP32-S3 module.
 
 ## Not checked
