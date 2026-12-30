@@ -10,7 +10,30 @@ need your answers, and the fabrication files have to be generated (none are kept
 - SD, USB, J7, their small parts, C12-C14, D7, H3 and H4 moved 12 mm down. SD, USB and J7 traces were lengthened to follow.
 - CELLS1 stands between L3 and the SD socket.
 - GNSS connects by cable to GNSS1. Mounting the module on the board (option C) is dropped.
-  GNSS1: 1 +5V, 2 to module RX1, 3 from module TX1, 4-5 empty, 6 GND, matching J3 one to one.
+  GNSS1: 1 +5V, 2 to module RX1, 3 from module TX1, 4 SDA, 5 SCL, 6 GND.
+
+## GNSS I2C (2026-12-29, reported by the reviewer)
+
+The change to the 6-pin header had left I2C bus 0 (IO18 SDA, IO17 SCL) connected to nothing.
+
+- **The cable is no longer one to one.** Module J3 pins 4 and 5 are `NC`: take wires 4 and 5 to the `SDA` and `SCL`
+  holes on the module's side header (names read from the listing photo). Wires 1, 2, 3 and 6 still go to J3.
+- R29 (SDA) and R30 (SCL), 5.1k to 3.3 V, left of U2. To see whether the module has its own, measure `SDA` to
+  `3V3` on the unpowered module: a few kohm means it does, and R29 and R30 can stay empty.
+- The tracks are about 47 mm long with 4 vias each. 3 ground stitching vias were removed, and the U3 and `GNSS`
+  silk text moved a little.
+- Checked: the netlist differs only by the above; ERC has 2 fewer warnings; DRC has 0 unconnected, 0 parity
+  differences, 0 copper errors and the same 22 silkscreen warnings. Not tested on hardware.
+
+## Charging from USB-C (considered 2026-12-29, nothing changed on the board)
+
+- **45 W USB-C PSU into the board:** a USB-C PD trigger module set to 15 V, wired to J1, uses the onboard charger
+  and powers the board. Enough for 2S. For 3S the margin is thin at 15 V (about 13 V maximum output, estimated).
+- **IP2326 module** ([listing](https://a.aliexpress.com/_bRKGEx9A)), wired to the battery beside J5: 15 W, about
+  1.4-1.5 A on 2S and 1 A on 3S, balances 2S only, charges to 8.4 / 12.6 V. It takes USB 5 V or QC, so a PD supply
+  will most likely give it 5 V. It has no separate system output and the listing names no flat-battery cutoff.
+  A board running from the pack while it charges would probably upset its end-of-charge detection (not tested).
+  Do not charge with both: take the CELLS1 shunt off first. Figures are from the listing, not the chip datasheet.
 
 ## Power routing
 
@@ -120,7 +143,7 @@ Only silkscreen changed. Each pin word was checked against its pin's net.
 | J4, J6, TF1 | `USB`, `MODEM`, `SD` |
 | J7 | `LED`, then `5V DIN G` over the screws |
 | TOUCH1 | `TOUCH`, `3V3 SIG G` |
-| GNSS1 | `GNSS`, then `5V TX RX - - G` beside the pins |
+| GNSS1 | `GNSS`, then `5V TX RX SDA SCL G` beside the pins |
 | PORT1 | list: `SERIAL`, `3V3 TX RX G` (TX = ESP32 transmits) |
 | PORT2 | list: `I2C`, `5V SDA SCL G` |
 | PORT3 | list: `IMU`, `5V INT SDA SCL G` |
@@ -145,7 +168,7 @@ Only silkscreen changed. Each pin word was checked against its pin's net.
 - The modem module covers the 5 V regulator and sits on one 7-pin row. Use a socket and add support.
 - J6 has 0.8 mm holes; a 0.64 mm square pin (0.9 mm across the corners) will not go through. Check your header.
 - No surge protection on the input, no fuse on the battery.
-- No current or voltage sensing to the ESP32. IO17/IO18 reach no connector.
+- No current or voltage sensing to the ESP32.
 - D4 runs on 5 V with 3.3 V data (marginal).
 
 ## Stock for March
