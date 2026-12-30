@@ -55,15 +55,45 @@ The change to the 6-pin header had left I2C bus 0 (IO18 SDA, IO17 SCL) connected
 - Checked: the netlist differs only by the above; ERC has no new warnings; DRC has 0 unconnected, 0 parity
   differences, 0 copper errors and 22 silkscreen warnings. Not tested on hardware.
 
-## Charging from USB-C (considered 2026-12-29, nothing changed on the board)
+## USB-C charger module, CHG1 (2026-12-29)
 
-- **45 W USB-C PSU into the board:** a USB-C PD trigger module set to 15 V, wired to J1, uses the onboard charger
-  and powers the board. Enough for 2S. For 3S the margin is thin at 15 V (about 13 V maximum output, estimated).
-- **IP2326 module** ([listing](https://a.aliexpress.com/_bRKGEx9A)), wired to the battery beside J5: 15 W, about
-  1.4-1.5 A on 2S and 1 A on 3S, balances 2S only, charges to 8.4 / 12.6 V. It takes USB 5 V or QC, so a PD supply
-  will most likely give it 5 V. It has no separate system output and the listing names no flat-battery cutoff.
-  A board running from the pack while it charges would probably upset its end-of-charge detection (not tested).
-  Do not charge with both: take the CELLS1 shunt off first. Figures are from the listing, not the chip datasheet.
+A second way to charge: an IP2326 2S/3S module ([listing](https://a.aliexpress.com/_bRKGEx9A),
+[chip datasheet](https://done.land/assets/files/ip2326_datasheet.pdf)) hung under the board, parts facing down,
+USB out of the top wall.
+
+| Module pad | Goes to |
+|---|---|
+| `B+` (2 holes) | PS_ON, the board side of the fuse: pulling the blade also disconnects the module |
+| `B-` (2 holes) | NCH0, J5 pin 1 (battery minus). **Not board ground** |
+| `BM` | nothing (2S balancing would need a third wire from the pack; never for 3S) |
+| input `+` and `-` | nothing |
+
+**Using it**
+
+- **Do not plug the module's USB and J4 into the same computer while DC power is in.** The module's USB shell is at
+  battery minus and J4's is at ground: joining them bypasses the sense resistors and the XL4001 loses its current
+  limit. A metal case touching both shells does the same.
+- Charge with `PWR` off, or the module may not detect a full battery (ends at about 200 mA).
+- Take the CELLS1 shunt off, or both chargers work in parallel (up to about 2.6 A).
+- The module defaults to 2S. 3S needs a solder bridge on it; match the pack.
+- It asks the USB supply for up to 7 V (2S) or 9 V (3S) by QC, else takes 5 V.
+- Unplugged, the chip drains about 1.5 uA from the pack (datasheet; the module itself was not measured).
+
+**Building it**
+
+- **Measure the module before ordering.** The footprint (`lib/module.pretty`) is estimated from photos: 18 x 31.7 mm,
+  battery holes 30.2 mm from the USB edge at -7.4, -2.54, 0, +2.54 and +7.4 mm.
+- 2.5 mm header spacer between board and module, then about 12 mm standoffs under the board (estimated).
+- The module's back has bare `B-` copper. Tape it: the spare holes of C2 (+5V, GND) and C7 (GND) are above it.
+- Fit SMD capacitors at C2 and C7, so no leads poke into the module.
+- Solder the battery pins before fitting the modem, which covers them.
+
+Checked: the netlist differs only by CHG1 on NCH0 and PS_ON; ERC has no new warnings; DRC has 0 unconnected, 0 parity
+differences, 0 copper errors and the same 22 silkscreen warnings. 7 ground stitching vias were removed and L1's
+reference moved. Not tested on hardware.
+
+Also considered for a 45 W USB-C PSU: a USB-C PD trigger set to 15 V, wired to J1. It uses the onboard charger and
+powers the board. Enough for 2S; thin for 3S (estimated).
 
 ## Power routing
 
@@ -199,6 +229,7 @@ Only silkscreen changed. Each pin word was checked against its pin's net.
 - PORT2-4 give 5 V with 3.3 V signals and no I2C pull-ups.
 - The modem module covers the 5 V regulator and sits on one 7-pin row. Use a socket and add support.
 - J6 has 0.8 mm holes; a 0.64 mm square pin (0.9 mm across the corners) will not go through. Check your header.
+- CHG1: measure the module; its footprint is estimated.
 - No surge protection on the input.
 - No current or voltage sensing to the ESP32.
 - D4 runs on 5 V with 3.3 V data (marginal).

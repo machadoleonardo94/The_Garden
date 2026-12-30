@@ -14485,6 +14485,184 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x03")
+		(at 267.97 165.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "75915778-f71f-4f12-9d4b-7e801bbef6a2")
+		(property "Reference" "CHG1"
+			(at 267.97 160.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "IP2326 USB"
+			(at 267.97 170.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "module:IP2326_charger_under"
+			(at 267.97 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://done.land/assets/files/ip2326_datasheet.pdf"
+			(at 267.97 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "IP2326 2S/3S USB-C charger module, mounted under the board"
+			(at 267.97 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 267.97 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bcae0fa2-c43a-469b-bf89-909f2eafadab")
+		)
+		(pin "2"
+			(uuid "78168c13-4670-4679-a478-02ea20f299c6")
+		)
+		(pin "3"
+			(uuid "52908837-982b-499b-b2b3-79cf7b1401f4")
+		)
+		(instances
+			(project "GNSS_ZED"
+				(path "/435bb94e-d379-4041-9433-e08282ea3ba2"
+					(reference "CHG1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 262.89 162.56) (xy 260.35 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "447a9d7c-03f4-43a7-85b9-ce94e3c26c45")
+	)
+	(global_label "NCH0"
+		(shape bidirectional)
+		(at 260.35 162.56 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2ce2beb8-92f0-463b-aeda-30f24b9a76fa")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 260.35 162.56 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 262.89 167.64) (xy 260.35 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1a2008b9-070e-42ec-b678-e2560c383a42")
+	)
+	(global_label "PS_ON"
+		(shape bidirectional)
+		(at 260.35 167.64 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "638e18c5-6c1b-438c-b202-51e4c02d2ae3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 260.35 167.64 180)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(no_connect
+		(at 262.89 165.1)
+		(uuid "40dffc1a-a57b-4fc9-8fe0-f2c0d5e31036")
+	)
+	(text "USB charger module\n1 B-  2 BM  3 B+"
+		(exclude_from_sim no)
+		(at 243.84 157.48 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7f645619-a047-4eec-9a3d-f3b4c6a815cf")
+	)
 	(global_label "TX2"
 		(shape input)
 		(at 121.92 113.03 180)
